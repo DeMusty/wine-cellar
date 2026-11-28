@@ -128,6 +128,27 @@ AI_API_KEY=your-api-key
     Other providers such as OpenAI (`gpt-4o`) and Anthropic (`anthropic/claude-3-5-sonnet-20241022`) are also supported.
     See [LiteLLM's documentation](https://docs.litellm.ai/docs/providers) for a full list of supported models and providers.
 
+#### Background removal
+
+Set `BACKGROUND_REMOVAL_URL` in the environment of both the web and Celery
+containers to the API base URL of a self-hosted withoutBG Open Model v4
+service. For the Docker web app, use its `/api` prefix, for example
+`BACKGROUND_REMOVAL_URL=http://withoutbg:8080/api`. For the headless service,
+use its base URL without `/api`. Both containers must be able to reach it.
+Leave the setting empty to disable background removal.
+
+The Background removal settings page checks the service's `/ready` endpoint and starts a manual
+job for the signed-in user's unprocessed uploads. The worker needs access to
+the same media storage as the web process. Transparent thumbnails are stored
+separately; original images and existing thumbnails are preserved. The settings
+page updates progress automatically; refresh it to check availability or retry
+after a service outage. New transparent thumbnails are cropped and centered
+automatically. Use "Center existing thumbnails" to update older transparent
+thumbnails without contacting withoutBG; this does not change originals. A job that has
+not reported progress for five minutes can be restarted. Plain local development
+uses Celery's eager mode, so the request waits for the job to complete; use a
+Celery worker for background processing.
+
 #### Sample NGINX config
 
 Below is a sample nginx config using Letsencrypt for your reverse proxy. 

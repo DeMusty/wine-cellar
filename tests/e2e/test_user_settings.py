@@ -6,8 +6,53 @@ import pytest
 from django.urls import reverse
 
 from tests.e2e.conftest import tom_select_pick
+from wine_cellar.apps.wine.models import BackgroundRemovalJob
 
 pytestmark = pytest.mark.e2e
+
+
+@pytest.mark.django_db(transaction=True)
+def test_background_removal_status_updates_without_reloading(
+    live_server, page, login, user, settings, monkeypatch
+):
+    settings.BACKGROUND_REMOVAL_URL = "http://withoutbg/api"
+    monkeypatch.setattr(
+        "wine_cellar.apps.wine.background_removal.service_ready", lambda: True
+    )
+    BackgroundRemovalJob.objects.create(user=user, token="job", status="running")
+    login(user)
+    page.route(
+        "**/user/settings/background-removal/status/",
+        lambda route: route.fulfill(
+            json={
+                "active": False,
+                "message": "Thumbnail processing job finished.",
+                "counts": "Processed: 0 / 0. Failed: 0. Skipped: 0.",
+                "ready": True,
+                "center_ready": True,
+                "service_message": "",
+            }
+        ),
+    )
+    page.goto(f"{live_server.url}{reverse('user-settings')}")
+    assert page.locator("#background-removal").count() == 0
+    page.locator(".settings-sidebar").get_by_role(
+        "link", name="Background removal"
+    ).click()
+    page.wait_for_url(f"**{reverse('background-removal-settings')}")
+    sidebar = page.locator(".settings-sidebar")
+    assert "pure-menu-selected" in sidebar.locator(
+        "li", has_text="Background removal"
+    ).get_attribute("class")
+    page.locator("[data-job-message]").get_by_text(
+        "Thumbnail processing job finished."
+    ).wait_for()
+    assert page.locator("[data-job-counts]").inner_text() == (
+        "Processed: 0 / 0. Failed: 0. Skipped: 0."
+    )
+    assert page.locator("[data-job-start]").is_enabled()
+    assert page.locator("[data-job-center]").is_enabled()
+    assert page.url.endswith(reverse("background-removal-settings"))
 
 
 @pytest.mark.django_db

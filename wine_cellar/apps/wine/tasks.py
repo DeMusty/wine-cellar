@@ -12,6 +12,9 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
 from wine_cellar.apps.user.views import get_user_settings
+from wine_cellar.apps.wine.background_removal import (  # noqa: F401
+    remove_wine_image_backgrounds,
+)
 from wine_cellar.apps.wine.emails import (
     send_drink_by_reminder,
     send_opened_bottle_reminder,

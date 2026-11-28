@@ -74,6 +74,9 @@ module.exports = {
     ai_generate: {
       import: ['./wine_cellar/assets/js/ai_generate.ts'],
     },
+    background_removal: {
+      import: ['./wine_cellar/assets/js/background_removal.ts'],
+    },
   },
   output: {
     path: path.resolve('./wine_cellar/static/'),

@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from unittest.mock import Mock
 
 import pytest
 from django.test import override_settings
@@ -40,6 +41,19 @@ def test_user_settings_page(client, user):
     assert user_settings.language == "en-gb"
     assert user_settings.currency == "EUR"
     assert not user_settings.notifications
+
+
+@pytest.mark.django_db
+def test_background_removal_is_a_separate_settings_page(client, user, monkeypatch):
+    client.force_login(user)
+    monkeypatch.setattr(
+        "wine_cellar.apps.wine.background_removal.service_ready",
+        Mock(side_effect=AssertionError("General settings must not check the service")),
+    )
+    page = client.get(reverse("user-settings"))
+    assert page.status_code == HTTPStatus.OK
+    assert b'id="background-removal"' not in page.content
+    assert reverse("background-removal-settings").encode() in page.content
 
 
 @pytest.mark.django_db

@@ -199,6 +199,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 MEDIA_ROOT = "media/"
 MEDIA_URL = "media/"
 
+BACKGROUND_REMOVAL_URL = (
+    os.environ.get("BACKGROUND_REMOVAL_URL", "").strip().rstrip("/")
+)
+
 MAP_BASEURL = "https://tiles.openfreemap.org/styles/liberty"
 
 MAILERS = {

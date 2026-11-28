@@ -37,7 +37,13 @@ from wine_cellar.apps.storage.views import (
     StorageListView,
     StorageUpdateView,
 )
-from wine_cellar.apps.user.views import UserSettingsView, WhatsNewDismissView
+from wine_cellar.apps.user.views import (
+    BackgroundRemovalSettingsView,
+    BackgroundRemovalStartView,
+    BackgroundRemovalStatusView,
+    UserSettingsView,
+    WhatsNewDismissView,
+)
 from wine_cellar.apps.wine.views import (
     HomePageView,
     VintageAiTastingNotesDeleteView,
@@ -71,6 +77,21 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("allauth.urls")),
     path("user/settings/", UserSettingsView.as_view(), name="user-settings"),
+    path(
+        "user/settings/background-removal/",
+        BackgroundRemovalSettingsView.as_view(),
+        name="background-removal-settings",
+    ),
+    path(
+        "user/settings/background-removal/start/",
+        BackgroundRemovalStartView.as_view(),
+        name="background-removal-start",
+    ),
+    path(
+        "user/settings/background-removal/status/",
+        BackgroundRemovalStatusView.as_view(),
+        name="background-removal-status",
+    ),
     path("whats-new/dismiss/", WhatsNewDismissView.as_view(), name="whats-new-dismiss"),
     path("storages/", StorageListView.as_view(), name="storage-list"),
     path("storage/<int:pk>", StorageDetailView.as_view(), name="storage-detail"),

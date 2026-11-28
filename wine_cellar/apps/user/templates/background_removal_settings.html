@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load render_bundle from webpack_loader %}
+{% block extra_js %}
+    {{ block.super }}
+    {% render_bundle 'background_removal' 'js' %}
+{% endblock extra_js %}
+{% block title %}
+    {% translate "Background removal" %}
+{% endblock title %}
+{% block header %}
+{% endblock header %}
+{% block content %}
+    <div class="pure-g settings-container">
+        {% include "includes/settings_sidebar.html" %}
+        <div class="pure-u-1 pure-u-lg-3-4">
+            <div class="card"
+                 id="background-removal"
+                 data-poll-url="{% url 'background-removal-status' %}"
+                 data-active="{{ background_removal_active|yesno:'true,false' }}"
+                 data-poll-error="{% translate 'Could not refresh job status. Retrying…' %}">
+                <div class="card__header">
+                    <h3>{% translate "Remove image backgrounds" %}</h3>
+                </div>
+                <p>{% translate "Create transparent thumbnails for your uploads. Original images are not changed." %}</p>
+                <p data-service-message>
+                    {% if not background_removal_configured %}
+                        {% translate "Background removal is not configured." %}
+                    {% elif not background_removal_ready %}
+                        {% translate "The background removal service is unavailable. Try again when it is ready." %}
+                    {% elif background_removal_start_failed %}
+                        {% translate "The background removal service was unavailable. Please try again." %}
+                    {% endif %}
+                </p>
+                <p data-job-message aria-live="polite">
+                    {% if background_removal_stale %}
+                        {% translate "The previous job stopped responding. You can start it again." %}
+                    {% elif background_removal_job.status == "error" %}
+                        {% translate "The job could not finish. You can retry the remaining images." %}
+                    {% elif background_removal_job.status == "done" %}
+                        {% translate "Thumbnail processing job finished." %}
+                    {% elif background_removal_active %}
+                        {% translate "Thumbnail processing is in progress." %}
+                    {% endif %}
+                </p>
+                {% if background_removal_job %}
+                    <p data-job-counts>
+                        {% blocktranslate with processed=background_removal_job.processed failed=background_removal_job.failed skipped=background_removal_job.skipped total=background_removal_job.total %}Processed: {{ processed }} / {{ total }}. Failed: {{ failed }}. Skipped: {{ skipped }}.{% endblocktranslate %}
+                    </p>
+                {% endif %}
+                <form method="post" action="{% url 'background-removal-start' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="operation" value="remove">
+                    <button type="submit"
+                            data-job-start
+                            class="pure-button button__primary"
+                            {% if not background_removal_ready or background_removal_active %}disabled{% endif %}>{% translate "Remove backgrounds" %}</button>
+                </form>
+                <p>{% translate "Center existing transparent thumbnails without using the background removal service." %}</p>
+                <form method="post" action="{% url 'background-removal-start' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="operation" value="center">
+                    <button type="submit"
+                            data-job-center
+                            class="pure-button button__primary"
+                            {% if background_removal_active %}disabled{% endif %}>{% translate "Center existing thumbnails" %}</button>
+                </form>
+                <p><a href="{% url 'background-removal-settings' %}">{% translate "Refresh status" %}</a></p>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

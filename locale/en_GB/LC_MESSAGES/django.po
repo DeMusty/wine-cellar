@@ -17,6 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: wine_cellar/templates/includes/settings_sidebar.html
+#: wine_cellar/apps/user/templates/background_removal_settings.html
+msgid "Background removal"
+msgstr "Background removal"
+
 #: wine_cellar/apps/storage/forms.py:19
 msgid "Storage Description"
 msgstr "Storage Description"

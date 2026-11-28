@@ -21,6 +21,11 @@ msgstr ""
 "X-Language: fr_FR\n"
 "X-Source-Language: C\n"
 
+#: wine_cellar/templates/includes/settings_sidebar.html
+#: wine_cellar/apps/user/templates/background_removal_settings.html
+msgid "Background removal"
+msgstr "Suppression de l’arrière-plan"
+
 #: wine_cellar/apps/storage/forms.py:15 wine_cellar/apps/storage/forms.py:79
 msgid "Enter the name of the storage."
 msgstr "Entrer le nom du stockage"

@@ -489,6 +489,8 @@ class Vintage(UserContentModel):
             front = self.wineimage_set.filter(image_type=ImageType.FRONT).first()
         if not front:
             return static("images/bottle.svg")
+        if front.background_removed_thumbnail:
+            return front.background_removed_thumbnail.url
         if front.thumbnail:
             return front.thumbnail.url
         # return normal image as fallback
@@ -513,7 +515,8 @@ class Vintage(UserContentModel):
         for image_type in self._IMAGE_ORDER:
             image = self._images_by_type.get(image_type)
             if image:
-                src = image.thumbnail.url if image.thumbnail else image.image.url
+                thumbnail = image.background_removed_thumbnail or image.thumbnail
+                src = thumbnail.url if thumbnail else image.image.url
                 result.append(src)
         return result
 
@@ -540,8 +543,23 @@ class Vintage(UserContentModel):
 class WineImage(models.Model):
     image = models.ImageField(upload_to=user_directory_path)
     thumbnail = models.ImageField(upload_to=user_directory_path, blank=True, null=True)
+    background_removed_thumbnail = models.ImageField(
+        upload_to=user_directory_path, blank=True, null=True
+    )
+    background_removed_centered = models.BooleanField(default=False)
     vintage = models.ForeignKey(Vintage, on_delete=models.CASCADE)
     user = models.ForeignKey(get_user_model(), on_delete=models.SET_NULL, null=True)
     image_type = models.CharField(
         max_length=3, choices=ImageType, default=ImageType.FRONT
     )
+
+
+class BackgroundRemovalJob(models.Model):
+    user = models.OneToOneField(get_user_model(), on_delete=models.CASCADE)
+    token = models.CharField(max_length=32)
+    status = models.CharField(max_length=16)
+    total = models.PositiveIntegerField(default=0)
+    processed = models.PositiveIntegerField(default=0)
+    failed = models.PositiveIntegerField(default=0)
+    skipped = models.PositiveIntegerField(default=0)
+    updated = models.DateTimeField(auto_now=True)
