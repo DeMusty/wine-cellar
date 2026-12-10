@@ -61,9 +61,7 @@ AI_API_KEY=
 
 Run only one container against the volume; SQLite is a single-writer database.
 An existing bind-mount data directory is not automatically copied into the
-volume. See [backups](backups.md#docker-managed-volume). The PostgreSQL
-[migration instructions](backups.md#migration-to-the-single-container) currently
-target the repository's bind-mount configuration, not this volume.
+volume.
 
 ### Docker Compose + Reverse Proxy
 
