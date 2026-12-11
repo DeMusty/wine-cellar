@@ -2,9 +2,8 @@ import os
 
 from celery import Celery
 
-from wine_cellar.conf.celery_schedule import beat_schedule
-
 from wine_cellar.backup import tasks as backup_tasks  # noqa: F401
+from wine_cellar.conf.celery_schedule import beat_schedule
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "wine_cellar.conf.settings")
 

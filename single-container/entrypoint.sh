@@ -12,8 +12,9 @@ case "$SECRET_KEY:$ADMIN_USER_PASSWORD" in
 esac
 
 mkdir -p /data/db /data/media /data/redis /data/beat
-python manage.py migrate --noinput
-python manage.py shell -c '
+mkdir -m 700 -p /data/backups
+python -m wine_cellar.backup.guarded python manage.py migrate --noinput
+python -m wine_cellar.backup.guarded python manage.py shell -c '
 import os
 from django.contrib.auth import get_user_model
 

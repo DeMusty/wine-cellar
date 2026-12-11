@@ -30,13 +30,16 @@ ENV HOME=/home/app \
     PATH=/home/app/web/.venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    BACKUP_DIRECTORY=/data/backups \
+    BACKUP_COORDINATION_DIR=/data/backups \
     DJANGO_SETTINGS_MODULE=wine_cellar.conf.single_settings
 WORKDIR $APP_HOME
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl nginx-light redis-server runit \
     && rm -rf /var/lib/apt/lists/* \
     && addgroup --system app && adduser --system --ingroup app app \
-    && mkdir -p /data/db /data/media /data/redis /data/beat /home/app/web/staticfiles \
+    && mkdir -p /data/db /data/media /data/redis /data/beat /data/backups /home/app/web/staticfiles \
+    && chmod 700 /data/backups \
     && chown -R app:app /data /home/app
 COPY --chown=app:app . /home/app/web
 COPY --from=builder --chown=app:app /home/app/web/.venv /home/app/web/.venv
